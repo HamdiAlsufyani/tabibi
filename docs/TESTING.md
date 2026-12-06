@@ -52,6 +52,32 @@ Use stable Playwright screenshots for a small number of high-value viewport stat
 - Minimize JavaScript and avoid render-blocking third-party resources.
 - Use Lighthouse as a diagnostic pass for performance, accessibility, best practices, and SEO; record the environment and do not treat scores alone as acceptance.
 
+## Current browser coverage
+
+`tests/Browser/home.spec.js` has 58 tests (Chromium). They cover:
+
+| Area | What is asserted |
+| --- | --- |
+| Document | `lang="ar"`, `dir="rtl"`, landmarks, skip link moving focus to `main`, skip link clipped to 1px while unfocused even when scrolled to the FAQ, behavior with JavaScript disabled |
+| Sticky header | Visible and sticky at the top; hides during a downward scroll and reveals during an upward one; stays hidden about 100ms after scrolling stops and reappears by the 250ms settle; ignores 4–5px nudges; stays visible with the mobile menu open or a header control keyboard-focused; reveals when focus moves into it; 0.22s transition, and no animation under reduced motion; no change to page height or `main` position; anchor targets land just below the header at 1440 and 390px. The header tests scroll in instant steps inside the page and read the state before the settle timer can fire; they passed six repeated runs. |
+| Zoom | At 200% zoom (720×450 CSS viewport at device scale 2): no horizontal overflow, and the mobile menu opens with all links reachable |
+| Specialties | Eight items, each with one `aria-hidden` icon; the availability note; no links or buttons |
+| Navigation | Mobile menu open, close, and Escape with focus return; desktop links at 1024px; header links scrolling to their sections at 1440 and 390px |
+| Headings | Exactly one `h1`; no skipped levels; the approved `h2` order |
+| Anchors | Every `href="#…"` resolves to exactly one element; the page contains no `<form>` |
+| FAQ | Five closed `<details>`; opened and closed by pointer, Enter, and Space; summaries at least 44px tall |
+| Keyboard | The tab order through the navigation to the hero actions; FAQ, CTA, and footer controls reachable, each with a visible focus outline of at least 2px |
+| Contrast | Computed WCAG AA ratios for the hero heading, description, and actions |
+| Images | Hero: eager loading, `fetchpriority="high"`, dimensions, all four widths, and the face inside the crop. Sections: `loading="lazy"`, dimensions, `srcset`, alt text beginning «صورة توضيحية», and the loaded file at least 90% of the rendered width (1440 and 390px) |
+| Responsive layout | Hero and section placement at 1920–320px, including the doctors benefits sitting below the team photograph; section headings aligned with the logo edge |
+| Stability | Cumulative layout shift below 0.02 across a full scroll |
+| Errors | No console or page errors across a full scroll |
+| Overflow and screenshots | No horizontal overflow at 1920, 1440, 1280, 1024, 768, 390, 360, and 320px; full-page screenshots written after all images are decoded |
+
+Full-page screenshots switch images to eager loading and await `decode()` before capture; otherwise lazy images can appear as empty frames. Page scrolling in tests uses `behavior: 'instant'`, because the page sets `scroll-behavior: smooth` and a smooth scroll can still be moving at capture time.
+
+The skip link once appeared beside the FAQ in full-page captures. That was a real defect, not a capture artifact: the link was hidden by translating it above the viewport, so it was only hidden relative to the current scroll position, and a capture taken while scrolled rendered it in the page. It is now clipped to 1×1px until focused, and a test covers the scrolled case.
+
 ## Required commands
 
 ```bash

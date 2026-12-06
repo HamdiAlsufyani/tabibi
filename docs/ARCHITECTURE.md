@@ -1,31 +1,42 @@
 # Frontend architecture
 
-## Current foundation
+## Current structure
 
 - `routes/web.php` exposes the named `home` route at `/`, returning `pages.home` with no controller or data.
-- `resources/views/layouts/app.blade.php` is the global document: `lang="ar"`, `dir="rtl"`, metadata, favicons, the skip link, and the shared navigation.
-- `resources/views/sections/navigation.blade.php` holds the header: logo, desktop links, the facility action, the menu toggle, and the mobile disclosure panel.
-- `resources/views/pages/home.blade.php` provides the `main` landmark and includes the page sections.
-- `resources/views/sections/hero.blade.php` is the hero. It contains the page's only `h1` and the two hero actions, and it shares the header's `max-w-page px-gutter` container so the edges of the text and the logo line up. The other files in `resources/views/sections/` are empty placeholders for later Phase 2 sections.
-
-## Pending in-page anchors
-
-Each anchor below points to a section that does not exist yet. Until that section is built, the link does not move the page.
-
-| Anchor | Used by | Target section |
-| --- | --- | --- |
-| `#about` | Navigation, hero «اكتشف طبيبي» | About the platform (not built) |
-| `#how-it-works` | Navigation | How it works (not built) |
-| `#specialties` | Navigation | Specialties (not built) |
-| `#faq` | Navigation | FAQ (not built) |
-| `#facilities` | Navigation, hero «انضم كمنشأة طبية» | Facilities (not built) |
-
-Neither action starts a booking or a registration flow. If a real destination is confirmed later, the anchor should be replaced with it.
-- `resources/css/app.css` is the Tailwind v4 entry point: local `@font-face` rules, `@theme` tokens, base focus and reduced-motion rules, and the small set of navigation component classes.
-- `resources/js/app.js` adds the `js` class to `<html>` and drives the mobile menu disclosure.
+- `resources/views/layouts/app.blade.php` is the global document: `lang="ar"`, `dir="rtl"`, metadata, favicons, the skip link, the shared navigation, and the footer.
+- `resources/views/pages/home.blade.php` provides the `main` landmark and includes the sections in this order: hero, about, specialties, how it works, facilities, doctors, FAQ, and the closing CTA.
+- `resources/views/sections/` holds one Blade file per section. Short repeated items, such as specialties, steps, capabilities, benefits, and questions, are defined in a `@php` array at the top of their section and rendered with `@foreach`. That keeps the copy in Blade and out of JavaScript.
+- `resources/views/components/ui/photo.blade.php` (`<x-ui.photo>`) is the only Blade component. It renders a lazy-loaded section photograph from a name and a list of widths: it builds the `srcset` from `public/assets/images/optimized/{name}-{width}w.webp` and sets `loading="lazy"`, `decoding="async"`, explicit dimensions, and `object-fit: cover`. The hero image is not rendered through it, because the hero image must load eagerly with high priority.
+- `resources/css/app.css` is the Tailwind v4 entry point: local `@font-face` rules, `@theme` tokens, base focus and reduced-motion rules, and a small set of component classes (`.primary-action`, `.secondary-action`, `.text-link`, `.footer-link`, `.hero-media`, `.surface-inverse`, `.faq-item`, and the navigation classes).
+- `resources/js/app.js` adds the `js` class to `<html>` and drives the mobile menu disclosure. The FAQ uses native `<details>`/`<summary>` and needs no JavaScript.
 - `vite.config.js` compiles both entries without any remote font integration.
-- `public/assets/` contains public brand media and the self-hosted font files.
+- `public/assets/` contains public brand media, the optimized photographs, and the self-hosted font files. Source images live outside `public/`, in `resources/images/source/`.
 - `docs/references/` contains non-production visual references.
+
+## Section map and in-page anchors
+
+| Section | Anchor | Background | Composition |
+| --- | --- | --- | --- |
+| Hero | none | page | Text on the right; photograph bleeds to the left edge with a single curve |
+| About | `#about` | surface | Introduction, then two ruled editorial columns for patients and facilities (side by side with the introduction from `xl`) |
+| Specialties | `#specialties` | page | Heading, lead, and availability note; then a ruled directory (2 columns, 4 from `sm`) of icon, name, and scope |
+| How it works | `#how-it-works` | surface | Contained photograph on the right (4:3, square from `lg`); heading and numbered steps on the left |
+| Facilities | `#facilities` | primary | Text and capability list on the right; architectural photograph bleeds to the left edge |
+| Doctors | `#doctors` | page | Split header, then a panorama photograph with three benefits below it as a caption row |
+| FAQ | `#faq` | surface | Heading block, then a native `<details>` list |
+| Closing CTA | none | primary | Heading on the right; inverse actions on the left |
+| Footer | none | page | Logo, brand line, description, six internal links in page order, and copyright |
+
+Every in-page link resolves to one of these anchors, which the browser tests check. None of the links starts a booking or a registration flow, and the page contains no `<form>`. The header navigation lists `#about`, `#specialties`, `#how-it-works`, and `#faq`, in the order the page renders them.
+
+## Header scroll behavior
+
+- The header is `position: sticky` at the top, so it stays in the document flow: showing or hiding it never moves content. It keeps its solid `page` background and bottom border. There is no blur, transparency, or shadow.
+- `resources/js/app.js` hides it, with `data-hidden` → `translate: 0 -100%` over 220ms, when the page scrolls down by at least 8px. It reveals it on any upward scroll of 8px or more, and 250ms after scrolling stops. Movements under 8px are ignored to prevent flicker. It is always shown within one header height of the top of the page.
+- It stays visible while the mobile menu is open or while a header control has keyboard focus (`:focus-visible`). Any focus moving into the header reveals it. Mouse focus left on a clicked link does not pin it.
+- The scroll listener is passive and batched with `requestAnimationFrame`. With reduced motion, the base rule cuts the transition to 0.01ms, so the header moves without animating.
+- `html` has `scroll-padding-top` equal to the header height (64px, 80px from `lg`), so anchor targets and focused elements land below the header. Change both values together if the header height changes.
+- Without JavaScript the header is sticky and never hides.
 
 ## Mobile navigation behavior
 
@@ -33,9 +44,9 @@ Neither action starts a booking or a registration flow. If a real destination is
 - With JavaScript the panel starts hidden. The toggle keeps the stable label `قائمة التنقل` and reports state through `aria-expanded`. Opening moves focus to the first link; Escape closes the panel and returns focus to the toggle; choosing a link closes it.
 - The header row and the panel are separate containers so the row keeps its height when the panel opens.
 
-## Intended landing-page structure
+## Architecture principles
 
-Phase 1 should keep the architecture deliberately small:
+Keep the architecture deliberately small:
 
 - A single semantic Blade page for the home route.
 - Page landmarks in source order: header, main content, and footer.
@@ -85,3 +96,23 @@ The supplied `public/assets/logos/tabibi-log.png` (2172×724) stays untouched as
   - It has explicit `width`/`height` (1536×1024) and `fetchpriority="high"`, and no lazy loading.
   - `object-position: 45% 25%` keeps the face, which sits at about 43% across and 23% down the source, inside every crop.
 - The source PNG is kept outside `public/`, in `resources/images/source/`, so it is not publicly served. Nothing references it at runtime; it is only the master for regenerating the derivatives. Only the four WebP files in `public/assets/images/optimized/` are delivered.
+
+### Section photographs
+
+These three images are **AI-generated illustrative images**. The project owner supplied them and approved them for this assessment. They do not depict real or registered healthcare providers, patients, or facilities, and must not be presented as such. Every alt text begins «صورة توضيحية». The page carries no other on-page disclosure since the content refinement removed the footer disclaimer, so the provenance is recorded in `README.md` and here. Replace them with licensed photography of real, consenting people and places before any production use.
+
+The sources are in `resources/images/source/` and are not publicly served. The derivatives are in `public/assets/images/optimized/`. They were made with the same headless-Chromium WebP process as the hero image (quality 0.82). Nothing was upscaled; each set's largest file is the source's native width or 1536px, whichever is smaller.
+
+| Source | Source size | Derivatives (WebP) |
+| --- | --- | --- |
+| `patient-consultation.png` | 1448×1086, 1.81 MB | 480w 14.8 KB · 768w 27.7 KB · 1024w 37.4 KB · 1448w 57.9 KB |
+| `clinic-reception.png` | 1672×941, 1.81 MB | 480w 13.9 KB · 768w 24.7 KB · 1024w 39.7 KB · 1536w 62.5 KB |
+| `medical-team.png` | 1672×941, 1.94 MB | 480w 18.1 KB · 768w 30.5 KB · 1024w 45.2 KB · 1536w 68.9 KB |
+
+Delivery: each image is rendered with `<x-ui.photo>`, which sets `loading="lazy"` and explicit dimensions, and sits inside a figure with a fixed aspect ratio, so nothing shifts as the images load. The `sizes` values are set for the actual cover-cropped render width:
+
+- **Consultation:** about 640–770px at its square desktop crop, so `sizes` is `48rem` from `lg`.
+- **Reception:** about 1330–1460px, because the image fills the full height of the facilities section, so `sizes` is `82rem` from `lg`.
+- **Team:** the container width, so `sizes` is `73rem` from `xl` and `92vw` below that.
+
+`object-position` keeps the subjects in frame: the consultation photo is set to 15%/35% so the patient in the foreground and the doctor both stay in frame, the reception photo to 62%/50% to hold the desk, and the team photo to 50%/22% to hold all four faces.

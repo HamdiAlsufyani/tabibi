@@ -19,5 +19,7 @@
         @include('sections.navigation')
 
         @yield('content')
+
+        @include('sections.footer')
     </body>
 </html>

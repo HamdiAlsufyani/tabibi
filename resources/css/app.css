@@ -41,7 +41,7 @@
 
     --container-page: 80rem;
     --spacing-gutter: clamp(1rem, 4vw, 3.5rem);
-    --spacing-section: clamp(4rem, 9vw, 7.5rem);
+    --spacing-section: clamp(3.5rem, 2.5rem + 4vw, 6rem);
 
     --radius-control: 0.5rem;
     --radius-surface: 0.75rem;
@@ -63,6 +63,13 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        scroll-padding-top: 4rem;
+    }
+
+    @media (width >= 64rem) {
+        html {
+            scroll-padding-top: 5rem;
+        }
     }
 
     body {
@@ -107,17 +114,20 @@
         inset-block-start: 0.75rem;
         inset-inline-start: 0.75rem;
         z-index: 50;
-        translate: 0 -200%;
         border-radius: var(--radius-control);
         background: var(--color-brand-primary);
         padding: 0.65rem 1rem;
         color: var(--color-surface);
         font-weight: 600;
-        transition: translate var(--default-transition-duration) var(--ease-gentle);
     }
 
-    .skip-link:focus {
-        translate: 0;
+    .skip-link:not(:focus) {
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        padding: 0;
+        white-space: nowrap;
+        clip-path: inset(50%);
     }
 
     .focus-ring:focus-visible {
@@ -132,6 +142,7 @@
         align-items: center;
         border-radius: 0.25rem;
         color: var(--color-ink);
+        font-size: 0.9375rem;
         font-weight: 500;
         white-space: nowrap;
         text-decoration-color: transparent;
@@ -209,6 +220,77 @@
             border-start-start-radius: clamp(7rem, 11vw, 11rem) 70%;
             border-end-start-radius: clamp(2.5rem, 4vw, 4rem) 22%;
         }
+    }
+
+    .text-link {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        color: var(--color-brand-primary);
+        font-weight: 600;
+        text-decoration-line: underline;
+        text-decoration-color: var(--color-brand-secondary);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.5rem;
+        transition-property: text-decoration-color, text-decoration-thickness;
+    }
+
+    .text-link:hover {
+        text-decoration-color: currentColor;
+        text-decoration-thickness: 2px;
+    }
+
+    .footer-link {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        color: var(--color-ink);
+        font-weight: 500;
+        text-underline-offset: 0.45rem;
+    }
+
+    .footer-link:hover,
+    .footer-link:focus-visible {
+        color: var(--color-brand-primary);
+        text-decoration-line: underline;
+    }
+
+    .surface-inverse :focus-visible {
+        outline-color: var(--color-surface);
+    }
+
+    .surface-inverse .primary-action {
+        border-color: var(--color-surface);
+        background: var(--color-surface);
+        color: var(--color-brand-primary);
+    }
+
+    .surface-inverse .primary-action:hover {
+        border-color: var(--color-surface-muted);
+        background: var(--color-surface-muted);
+    }
+
+    .surface-inverse .secondary-action {
+        border-color: var(--color-surface);
+        color: var(--color-surface);
+    }
+
+    .surface-inverse .secondary-action:hover {
+        background: var(--color-surface);
+        color: var(--color-brand-primary);
+    }
+
+    .surface-inverse .text-link {
+        color: var(--color-surface);
+        text-decoration-color: currentColor;
+    }
+
+    .faq-item summary {
+        list-style: none;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+        display: none;
     }
 
     .menu-toggle {

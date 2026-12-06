@@ -4,6 +4,13 @@ Tabibi is an Arabic-first healthcare appointment platform concept connecting pat
 
 The implementation uses Laravel 13, Blade, Tailwind CSS v4, Vite, vanilla JavaScript, Playwright, and Laravel Pint. Product scope and acceptance criteria live in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
+## Project status and limitations
+
+- This is a marketing landing page only. Search, booking, registration, and facility onboarding are not implemented; the page has no forms and no backend logic. The FAQ tells visitors that online booking is not currently available.
+- The four photographs (`hero-doctor`, `patient-consultation`, `clinic-reception`, `medical-team`) are AI-generated illustrative images, supplied and approved by the project owner for this assessment. They do not depict real or registered doctors, patients, or healthcare facilities. Their alt text begins «صورة توضيحية». Replace them with licensed photography of real, consenting people and places before any production use. Sources are in `resources/images/source/`; details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#asset-strategy).
+- The specialty list describes the intended scope. It does not mean those specialties are available or bookable.
+- The public page no longer carries a prototype or AI-imagery disclaimer in the footer. That decision was made in the content refinement; this README and the docs are where the limitations are recorded.
+
 ## Requirements
 
 - PHP 8.4 or newer

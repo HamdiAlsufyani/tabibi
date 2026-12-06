@@ -27,8 +27,8 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'عن المنصة',
-                'كيف تعمل؟',
                 'التخصصات',
+                'كيف تعمل؟',
                 'الأسئلة الشائعة',
                 'انضم كمنشأة طبية',
             ])
@@ -57,13 +57,48 @@ class HomePageTest extends TestCase
             ->assertSee('href="#facilities"', false);
 
         $this->assertSame(1, substr_count($response->getContent(), '<h1'));
-        $response
-            ->assertSee('/assets/images/optimized/hero-doctor-1536w.webp 1536w', false)
-            ->assertSee('fetchpriority="high"', false)
-            ->assertDontSee('loading="lazy"', false);
+        $response->assertSee('/assets/images/optimized/hero-doctor-1536w.webp 1536w', false);
+
+        preg_match('/<img[^>]*hero-doctor-1024w\.webp[^>]*>/s', $response->getContent(), $heroImage);
+
+        $this->assertNotEmpty($heroImage);
+        $this->assertStringContainsString('fetchpriority="high"', $heroImage[0]);
+        $this->assertStringNotContainsString('loading="lazy"', $heroImage[0]);
 
         foreach ([480, 768, 1024, 1536] as $width) {
             $this->assertFileExists(public_path("assets/images/optimized/hero-doctor-{$width}w.webp"));
+        }
+    }
+
+    public function test_homepage_renders_every_landing_section_with_honest_availability_copy(): void
+    {
+        $response = $this->get('/');
+
+        $response
+            ->assertOk()
+            ->assertSeeInOrder([
+                'id="about"',
+                'لمن صُممت منصة طبيبي؟',
+                'id="specialties"',
+                'رعاية تناسب احتياجاتك.',
+                'id="how-it-works"',
+                'من البحث إلى الموعد، بخطوات بسيطة.',
+                'id="facilities"',
+                'ركّز على رعاية مرضاك، واترك تنظيم المواعيد لنا.',
+                'id="doctors"',
+                'وقت أكثر لمرضاك.',
+                'id="faq"',
+                'هل الحجز متاح حاليًا؟',
+                'خطوة نحو تجربة صحية أسهل.',
+            ], false)
+            ->assertSee('الحجز الإلكتروني عبر طبيبي غير متاح حاليًا')
+            ->assertSee('صورة توضيحية', false)
+            ->assertDontSee('نسخة تعريفية')
+            ->assertDontSee('الذكاء الاصطناعي')
+            ->assertDontSee('<form', false);
+
+        foreach (['patient-consultation-1448w', 'clinic-reception-1536w', 'medical-team-1536w'] as $variant) {
+            $this->assertFileExists(public_path("assets/images/optimized/{$variant}.webp"));
         }
     }
 

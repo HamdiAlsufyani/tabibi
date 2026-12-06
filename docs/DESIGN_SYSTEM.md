@@ -47,7 +47,40 @@ Hero media (`.hero-media`): this is the single permitted asymmetric curve.
 - Below `lg`, the photograph sits full-width after the text, at 4:3 (3:2 from `sm`), with a smaller version of the same top curve.
 - There are no overlays, shadows, or borders.
 
+Section components:
+- `.text-link`: a primary-colored label with a permanent underline, which thickens on hover, so the affordance does not rely on color alone. It is at least 44px tall.
+- `.footer-link`: an `ink`-colored label, underlined on hover. It is at least 44px tall.
+- `.surface-inverse`: applied to the `primary` facilities and closing CTA sections. It switches focus outlines and text links to `surface` (white), so both stay visible on the dark background. Inside it, `.primary-action` becomes a white fill with a primary label (muted fill on hover), and `.secondary-action` becomes a white outline and label (white fill on hover).
+- Skip link (`.skip-link`): fixed to the top inline-start corner. While unfocused it is clipped to 1×1px with `clip-path: inset(50%)`, so it never appears anywhere on the page, whatever the scroll position. It shows only on `:focus`.
+- Photographs outside the hero use `rounded-surface` (12px) or bleed to the viewport edge with straight corners. The hero curve is the page's only asymmetric curve.
+- About panels: two editorial columns, each opened by a 2px rule (`primary` for patients, `secondary` for facilities), with no fill, radius, or shadow. Each ends in a `.text-link` aligned to the bottom of the column.
+- FAQ indicator: a 24px plus that becomes a minus when the item is open (the vertical stroke hides with `group-open:hidden`). The open question turns `primary`; answers keep a 42rem measure.
+- Footer brand line: the hero headline «رعايتك الصحية، على بُعد موعد.» in `primary` under the logo, as the only repeated brand statement.
+
+### Specialty icons
+
+The eight specialties use a custom inline SVG line-icon set, defined with the specialty data in `resources/views/sections/specialties.blade.php`. There is no icon package. Rules for any icon added to the set:
+
+- 24×24 grid, 1.5px stroke, round caps and joins, no fill, `currentColor` in `primary`.
+- Rendered at 32px (`size-8`), with `aria-hidden="true"`, because the specialty name beside it carries the meaning.
+- No boxes, circles, or tinted backgrounds behind icons, and no color per specialty.
+- Draw a recognizable, literal subject (stethoscope, tooth, eye); avoid abstract or decorative marks.
+- Check legibility at 28px and at 120px before adding an icon.
+- Section rhythm: backgrounds alternate between page, surface, and primary, with the closing CTA in primary and the footer in page. Lists and the FAQ use 1px `line` rules instead of cards; the about panels are the only bounded surfaces.
+
 Layout tokens: `--container-page` (`max-w-page`, 80rem) and `--spacing-gutter` (`px-gutter`, fluid inline padding). Do not give a spacing token and a container token the same name. Tailwind v4 resolves `max-w-<name>` against `--spacing-<name>` first, which is how a `--spacing-page` token once collapsed the header to 56px.
+
+### Header dimensions
+
+| | Mobile and tablet (below `lg`) | Desktop (`lg` and up) |
+| --- | --- | --- |
+| Header height, including the 1px border | 64px | 80px |
+| Logo width | 112px (`w-28`) | 144px (`w-36`) |
+| Header CTA height | none (the CTA is in the menu panel) | 44px (`min-h-11`) |
+| Navigation links | 16px in the menu panel | 15px (`.nav-link`), 44px tall targets |
+| Menu toggle | 44px | none |
+
+The logo, links, CTA, and toggle share one vertical center. The row height is `calc(4rem - 1px)` and `calc(5rem - 1px)`, so the border brings the header to exactly 64px and 80px. The logo's `sizes` is `144px` from `lg` and `112px` below it. At 1× density both widths load the 320w file.
 
 ## Typography
 
@@ -63,7 +96,9 @@ IBM Plex Sans Arabic is self-hosted from `public/assets/fonts/ibm-plex-sans-arab
 
 ## Spacing
 
-Use Tailwind's 4px base spacing scale. Preferred recurring intervals are 8, 12, 16, 24, 32, 48, 64, 80, and 96px. Section spacing should be fluid and increase at larger breakpoints. Text measure should remain approximately 45–70 characters where practical.
+Use Tailwind's 4px base spacing scale. Preferred recurring intervals are 8, 12, 16, 24, 32, 48, 64, 80, and 96px. Section spacing should be fluid and increase at larger breakpoints.
+
+Section padding uses `--spacing-section` (`py-section`): `clamp(3.5rem, 2.5rem + 4vw, 6rem)`, which is 56px on phones and 96px from about 1400px. It was `clamp(4rem, 9vw, 7.5rem)` until Phase 4, which put about 240px between sections on desktop. Text measure should remain approximately 45–70 characters where practical.
 
 ## Buttons and links
 

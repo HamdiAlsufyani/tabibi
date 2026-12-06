@@ -40,3 +40,53 @@ if (menuToggle instanceof HTMLButtonElement && mobileMenu instanceof HTMLElement
         menuToggle.focus();
     });
 }
+
+const siteHeader = document.querySelector('[data-site-header]');
+
+if (siteHeader instanceof HTMLElement) {
+    const minimumScrollDelta = 8;
+    const revealDelayAfterScrollStops = 250;
+    let lastScrollPosition = window.scrollY;
+    let isUpdateQueued = false;
+    let revealTimer;
+
+    const setHeaderHidden = (isHidden) => {
+        siteHeader.toggleAttribute('data-hidden', isHidden);
+    };
+
+    const mustStayVisible = () => menuToggle?.getAttribute('aria-expanded') === 'true' || siteHeader.querySelector(':focus-visible') !== null;
+
+    const updateHeaderVisibility = () => {
+        isUpdateQueued = false;
+
+        const scrollPosition = Math.max(window.scrollY, 0);
+        const scrollDelta = scrollPosition - lastScrollPosition;
+
+        if (scrollPosition <= siteHeader.offsetHeight || mustStayVisible()) {
+            setHeaderHidden(false);
+            lastScrollPosition = scrollPosition;
+
+            return;
+        }
+
+        if (Math.abs(scrollDelta) < minimumScrollDelta) {
+            return;
+        }
+
+        setHeaderHidden(scrollDelta > 0);
+        lastScrollPosition = scrollPosition;
+    };
+
+    window.addEventListener('scroll', () => {
+        if (!isUpdateQueued) {
+            isUpdateQueued = true;
+            window.requestAnimationFrame(updateHeaderVisibility);
+        }
+
+        window.clearTimeout(revealTimer);
+        revealTimer = window.setTimeout(() => setHeaderHidden(false), revealDelayAfterScrollStops);
+    }, { passive: true });
+
+    siteHeader.addEventListener('focusin', () => setHeaderHidden(false));
+    menuToggle?.addEventListener('click', () => setHeaderHidden(false));
+}

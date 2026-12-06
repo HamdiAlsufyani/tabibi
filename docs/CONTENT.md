@@ -48,3 +48,14 @@ Before implementation, confirm:
 - Whether any production photography has usage rights and consent.
 
 Unconfirmed content should be omitted or written as neutral platform intent, never filled with placeholder claims.
+
+## Public copy decisions
+
+Made in the final content refinement, after Phase 4:
+
+- Public copy speaks about the platform as a product. It does not refer to prototypes, demonstrations, assessment versions, or introductory versions, and it contains no development language.
+- The footer holds only the logo, the brand line, a one-line description, the navigation, and the copyright. The former disclaimer about the prototype and AI-generated imagery was removed at the owner's request; that information is in `README.md` and `docs/ARCHITECTURE.md`.
+- The one statement of current availability is the FAQ answer «لا، الحجز الإلكتروني عبر طبيبي غير متاح حاليًا.». The facility-joining answer says joining is not open yet. Neither invents a date.
+- Image alt text keeps the «صورة توضيحية» prefix, which is the only on-page signal that the people shown are not real providers.
+- «طبيبي» takes masculine agreement when it is the subject (`يعرض طبيبي`, `يساعد طبيبي`), matching the approved hero line «طبيبي يجمع…». «منصة» keeps feminine agreement.
+- Use «حاليًا» (tanween on the yaa), not «حالياً».

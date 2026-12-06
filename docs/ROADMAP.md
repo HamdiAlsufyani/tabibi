@@ -19,23 +19,31 @@ Status: approved.
 
 Status: approved and complete. CTA destinations and production photography are still unconfirmed and carry into Phase 2.
 
-## Phase 2 — Marketing composition
+## Phase 2 — Hero
 
-Status: the hero is approved and complete, including the owner-approved, AI-generated illustrative photograph. The remaining marketing sections have not been started and need separate approval.
+- Implement the hero with the approved headline, description, and actions.
+- Integrate the optimized hero photograph with responsive delivery and LCP priority.
 
-- Implement approved landing-page sections using the reference direction.
-- Integrate optimized, licensed healthcare photography.
-- Refine mobile-first layout, typography, content rhythm, states, and reduced-motion behavior.
-- Avoid unsupported claims and prohibited design patterns.
+Status: approved and complete (`02eaa05`).
 
-## Phase 3 — Quality and polish
+## Phase 3 — Complete landing page
 
-- Complete cross-browser, responsive, keyboard, screen-reader, contrast, zoom, and reduced-motion review.
+- Implement the about, specialties, how it works, facilities, doctors, FAQ, closing CTA, and footer sections.
+- Integrate the three owner-approved, AI-generated illustrative section photographs as lazy-loaded responsive WebP.
+- Resolve every in-page anchor, keep the copy honest about the prototype's scope, and extend browser coverage.
+
+Status: implemented and verified, awaiting approval. Not committed.
+
+## Phase 4 — Quality and polish
+
+- UI/UX refinement: tighter section rhythm, navigation in page order, editorial about columns, a custom specialty icon set, recomposed consultation and team photographs, a clearer FAQ, a primary closing CTA, a footer brand line, and the skip-link fix. Implemented and verified, awaiting approval. Not committed.
+
+- Complete cross-browser (WebKit, Firefox), screen-reader, 200% zoom, and reduced-motion review.
 - Add stable visual regression coverage for high-value viewports.
-- Measure production assets and address meaningful performance issues.
+- Run a Lighthouse diagnostic pass and address meaningful performance issues.
 - Run the complete test, build, and formatter gates and update the session handoff.
 
-## Phase 4 — Review handoff
+## Phase 5 — Review handoff
 
 - Conduct a final requirements and design-rules audit.
 - Document known limitations and exact verification results.
