@@ -21,6 +21,8 @@ Status: approved and complete. CTA destinations and production photography are s
 
 ## Phase 2 — Marketing composition
 
+Status: the hero is approved and complete, including the owner-approved, AI-generated illustrative photograph. The remaining marketing sections have not been started and need separate approval.
+
 - Implement approved landing-page sections using the reference direction.
 - Integrate optimized, licensed healthcare photography.
 - Refine mobile-first layout, typography, content rhythm, states, and reduced-motion behavior.

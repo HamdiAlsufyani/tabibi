@@ -2,7 +2,71 @@
 
 ## Current phase
 
-Phase 1 (content and page shell) is approved. It was committed as `66687a3`, and the closing cleanup follows in its own commit. Phase 2 has not started. The hero and landing-page sections are not implemented.
+The Phase 2 hero is approved and closed. It was committed as `feat: implement responsive healthcare hero with optimized photography`. No other Phase 2 sections have been started, and Phase 3 has not started.
+
+## Phase 2: hero (work in the working tree)
+
+### Repository cleanup
+
+- `.mcp.json` is now listed in `.gitignore` and has been removed from the index with `git rm --cached`. The local file is kept. The README explains how to regenerate it: `php artisan boost:install --mcp`. History was not rewritten.
+
+### Implemented
+
+- `resources/views/sections/hero.blade.php`, included from `pages/home.blade.php`, contains:
+  - The approved headline as the page's only `h1`.
+  - The approved description.
+  - The primary action «اكتشف طبيبي», which links to `#about`.
+  - The secondary action «انضم كمنشأة طبية», which links to `#facilities`.
+  - The CTA anchors point to sections that are not built yet; they are listed in `docs/ARCHITECTURE.md` under "Pending in-page anchors".
+- Desktop (`lg` and up):
+  - The text occupies the right-hand 6 of the 12 grid columns, inside the header's container, so the headline lines up with the logo.
+  - The photograph bleeds to the left viewport edge at 44% of the viewport width and fills the hero's height (about 560–608px). The hero does not fill the viewport.
+- Mobile: the text comes first, then the actions, stacked with the primary first. The photograph follows at full width, at 4:3 (3:2 from `sm`).
+- The photograph has a single curve, on the edge facing the text (`.hero-media`). There are no overlays, gradients, shadows, cards, or icons.
+- New tokens: `--text-display` and `--text-lead`. New components: `.secondary-action` and `.hero-media`. See `docs/DESIGN_SYSTEM.md`.
+
+### Hero photograph
+
+**Origin:** `resources/images/source/hero-doctor.png` is an **AI-generated illustrative image**. The project owner approved it for this assessment. It does not depict a real or registered physician. Its alt text begins «صورة توضيحية». Replace it with licensed photography of real, consenting people before any production use. The full record is in `docs/ARCHITECTURE.md` under "Hero photograph".
+
+The WebP derivatives are in `public/assets/images/optimized/`. Nothing was upscaled.
+
+| File | Dimensions | Size |
+| --- | --- | --- |
+| `hero-doctor-480w.webp` | 480×320 | 16.2 KB |
+| `hero-doctor-768w.webp` | 768×512 | 29.4 KB |
+| `hero-doctor-1024w.webp` | 1024×683 | 41.1 KB |
+| `hero-doctor-1536w.webp` | 1536×1024 | 69.6 KB |
+
+The source PNG (1.99 MB) was moved out of `public/` to `resources/images/source/` when Phase 2 closed, so it is no longer publicly reachable. The page uses only the four WebP files.
+
+### Visual review findings, fixed during the review
+
+- **Wrong file chosen on desktop.** `sizes="44vw"` underestimated the desktop render width. Because the image is cropped to the hero's height, it renders about 840–912px wide, so at 1024px the browser chose the 480w file and enlarged it about 1.75×. The value is now `57rem`.
+- **Single-word last line.** At 1024px the description ended with «سهولة.» alone on its line. `text-wrap: pretty` fixes this.
+
+### Phase 2 verification (2026-12-06)
+
+| Command | Result |
+| --- | --- |
+| `php artisan test` | Passed: 6 tests, 29 assertions |
+| `npm run build` | Passed: CSS 16.13 kB (4.39 kB gzipped), JS 0.74 kB |
+| `vendor/bin/pint --test` | Passed |
+| `npx playwright test` | Passed: 30 of 30 tests (Chromium) |
+
+The hero tests check:
+
+- **Content:** exactly one `h1`; the hero's content and anchors; the keyboard tab order; AA contrast; alignment with the navigation; actions at least 44px tall.
+- **Image loading:** `fetchpriority="high"`, no lazy loading, explicit dimensions, Arabic alt text, all four `srcset` widths present, and the image decoded.
+- **Responsive placement and the face, at 1920, 1440, 1024, 768, 390, and 320px:**
+  - On desktop, the image is flush with the left edge, sits beside the text, and is as tall as the hero.
+  - On stacked layouts, the image is full width and below the actions.
+  - The face, computed through the `object-fit` crop, stays inside a safe area.
+  - The file the browser selects is at least 90% of the rendered width.
+- **Layout stability:** cumulative layout shift is below 0.02 while the image and fonts load.
+- **Overflow:** no horizontal overflow at all eight widths.
+
+Screenshots: the Playwright run writes full-page screenshots to `tests/Browser/screenshots/` at these widths: `desktop-1920`, `desktop-1440`, `desktop-1280`, `laptop-1024`, `tablet-768`, `mobile-390`, `mobile-360`, and `mobile-320`. I reviewed all of them manually.
 
 ## Phase 1 history
 
@@ -64,15 +128,16 @@ All screenshots are in `tests/Browser/screenshots/`:
 - Added `/test-results`, `/playwright-report`, and `/tests/Browser/screenshots` to `.gitignore`. All three are regenerated on every Playwright run.
 - Confirmed that `laravel/boost` is in `require-dev` only.
 - Stopped tracking the generated Playwright artifacts that `66687a3` had committed: `test-results/.last-run.json` and `tests/Browser/screenshots/*.png`. The files remain on disk for local review.
-- `.mcp.json` was committed in `66687a3`. It contains a machine-specific absolute path to `artisan` (`wsl.exe` and `/mnt/c/...`), so it will not work on other machines. Decide whether to untrack it and let each developer generate it with `php artisan boost:install`.
+- `.mcp.json` was committed in `66687a3` and untracked during Phase 2. See the Phase 2 cleanup above.
 
 ## Open items
 
-- CTA destinations are unconfirmed. The links point to in-page anchors (`#about`, `#how-it-works`, `#specialties`, `#faq`, `#facilities`) whose sections do not exist until Phase 2.
-- There is no licensed production healthcare photography yet. The hero cannot be built faithfully without it.
+- The hero photograph is AI-generated and illustrative. It is approved for this assessment only. Replace it before any production use.
+- CTA destinations are in-page anchors to sections that do not exist yet.
+- On high-density desktop screens, the largest file (1536w) is slightly below the roughly 1680–1820 device pixels needed. The source is only 1536px wide, so this cannot be improved without a larger original.
 - Only Chromium has been tested. WebKit is installed locally but is not yet configured; cross-browser coverage is planned for Phase 3.
 - Screen-reader and 200% zoom reviews are still manual items for Phase 3.
 
 ## Next step
 
-Phase 2 (marketing composition, starting with the hero) needs the confirmed CTA destinations and the licensed photography listed above.
+The remaining Phase 2 sections, starting with the sections the CTA anchors point to, begin only after approval. Phase 3 has not started.

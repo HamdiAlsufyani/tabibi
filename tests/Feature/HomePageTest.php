@@ -41,6 +41,32 @@ class HomePageTest extends TestCase
         $this->assertFileExists(public_path('assets/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.woff2'));
     }
 
+    public function test_homepage_renders_the_approved_hero_content_with_a_single_heading(): void
+    {
+        $response = $this->get('/');
+
+        $response
+            ->assertOk()
+            ->assertSeeInOrder([
+                'رعايتك الصحية، على بُعد موعد.',
+                'طبيبي يجمع المرضى والأطباء والمنشآت الطبية في مكان واحد، لتصبح رحلة البحث عن الرعاية الصحية وحجز المواعيد أكثر سهولة.',
+                'اكتشف طبيبي',
+                'انضم كمنشأة طبية',
+            ])
+            ->assertSee('href="#about"', false)
+            ->assertSee('href="#facilities"', false);
+
+        $this->assertSame(1, substr_count($response->getContent(), '<h1'));
+        $response
+            ->assertSee('/assets/images/optimized/hero-doctor-1536w.webp 1536w', false)
+            ->assertSee('fetchpriority="high"', false)
+            ->assertDontSee('loading="lazy"', false);
+
+        foreach ([480, 768, 1024, 1536] as $width) {
+            $this->assertFileExists(public_path("assets/images/optimized/hero-doctor-{$width}w.webp"));
+        }
+    }
+
     public function test_arabic_is_the_default_and_fallback_locale(): void
     {
         $this->assertSame('ar', config('app.locale'));

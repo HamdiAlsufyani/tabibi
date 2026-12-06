@@ -38,6 +38,15 @@ Supporting tokens, used only where the palette cannot meet a contrast or structu
 - `--color-line` (`#CCD5D2`): hairline dividers such as the header border.
 - `--color-focus`: aliases `primary` for focus outlines.
 
+Type tokens: `--text-display` (`text-display`, 36–72px, line height 1.35 to leave room for Arabic diacritics) for the single hero heading, and `--text-lead` (`text-lead`, 17–20px, line height 1.9) for its introductory paragraph. The hero heading uses `text-balance`, which keeps the break after «الصحية،» without forcing it.
+
+Actions: `.primary-action` (filled primary) and `.secondary-action` (primary border and label on a transparent fill, with a `muted` fill on hover). The hero enlarges both to a 56px height. Below `sm` they stack full-width, with the primary action first.
+
+Hero media (`.hero-media`): this is the single permitted asymmetric curve.
+- On desktop, the photograph bleeds to the left viewport edge, takes 44% of the viewport width, and fills the hero's height. Only the edge facing the text is curved: a large elliptical top corner and a small bottom corner, both drawn with logical properties.
+- Below `lg`, the photograph sits full-width after the text, at 4:3 (3:2 from `sm`), with a smaller version of the same top curve.
+- There are no overlays, shadows, or borders.
+
 Layout tokens: `--container-page` (`max-w-page`, 80rem) and `--spacing-gutter` (`px-gutter`, fluid inline padding). Do not give a spacing token and a container token the same name. Tailwind v4 resolves `max-w-<name>` against `--spacing-<name>` first, which is how a `--spacing-page` token once collapsed the header to 56px.
 
 ## Typography

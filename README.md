@@ -24,6 +24,16 @@ php artisan serve
 
 For active frontend development, run `npm run dev` in a separate terminal instead of the production build command.
 
+### Local AI tooling configuration
+
+`.mcp.json` is machine-specific: it contains absolute paths to PHP and to this project's `artisan`. Git ignores it. To generate your own copy for Laravel Boost's MCP server, run:
+
+```bash
+php artisan boost:install --mcp
+```
+
+Run `php artisan boost:update` to refresh the committed guidelines and skills without touching MCP configuration.
+
 The current landing page does not require application data. The default Laravel database configuration may still be used by framework tooling and tests.
 
 ## Verification
