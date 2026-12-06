@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 1 (content and page shell) is implemented and verified and is awaiting approval. Phase 2 has not started. The hero and landing-page sections are not implemented.
+Phase 1 (content and page shell) is approved. It was committed as `66687a3`, and the closing cleanup follows in its own commit. Phase 2 has not started. The hero and landing-page sections are not implemented.
 
 ## Phase 1 history
 
@@ -47,7 +47,7 @@ The browser tests now cover:
 | Command | Result |
 | --- | --- |
 | `php artisan test` | Passed: 5 tests, 17 assertions |
-| `npm run build` | Passed: CSS 12.92 kB (3.66 kB gzipped), JS 0.74 kB. Vite reports, for information, that the absolute font URLs are resolved at runtime. |
+| `npm run build` | Passed: CSS 13.47 kB (3.75 kB gzipped), JS 0.74 kB. Vite reports, for information, that the absolute font URLs are resolved at runtime. |
 | `vendor/bin/pint --test` | Passed |
 | `npx playwright test` | Passed: 13 of 13 tests (Chromium) |
 
@@ -58,15 +58,21 @@ All screenshots are in `tests/Browser/screenshots/`:
 - Viewport screenshots, written by the Playwright run: `desktop-1440.png`, `laptop-1024.png`, `tablet-768.png`, `mobile-390.png`, `mobile-360.png`, `mobile-320.png`.
 - Interaction states, captured manually: `state-mobile-390-menu-open.png`, `state-desktop-1440-link-focus.png`, `state-desktop-1440-skip-link.png`.
 
+## Phase 1 closing cleanup
+
+- Removed the unreferenced logo variants: `optimized/tabibi-symbol.{png,webp}` and the full-size `optimized/tabibi-logo.{png,webp}`. Before removing them, I checked the code, tests, and docs for references. The supplied `tabibi-log.png`, `docs/references/homepage-concept.png`, and the `tabibi-logo-{320w,480w}` derivatives used by the header are kept.
+- Added `/test-results`, `/playwright-report`, and `/tests/Browser/screenshots` to `.gitignore`. All three are regenerated on every Playwright run.
+- Confirmed that `laravel/boost` is in `require-dev` only.
+- Stopped tracking the generated Playwright artifacts that `66687a3` had committed: `test-results/.last-run.json` and `tests/Browser/screenshots/*.png`. The files remain on disk for local review.
+- `.mcp.json` was committed in `66687a3`. It contains a machine-specific absolute path to `artisan` (`wsl.exe` and `/mnt/c/...`), so it will not work on other machines. Decide whether to untrack it and let each developer generate it with `php artisan boost:install`.
+
 ## Open items
 
 - CTA destinations are unconfirmed. The links point to in-page anchors (`#about`, `#how-it-works`, `#specialties`, `#faq`, `#facilities`) whose sections do not exist until Phase 2.
 - There is no licensed production healthcare photography yet. The hero cannot be built faithfully without it.
-- `public/assets/logos/optimized/tabibi-symbol.{png,webp}` and the full-size `tabibi-logo.webp` are no longer referenced. Delete them, or keep them for future use, as you decide.
 - Only Chromium has been tested. WebKit is installed locally but is not yet configured; cross-browser coverage is planned for Phase 3.
 - Screen-reader and 200% zoom reviews are still manual items for Phase 3.
-- Nothing has been committed. All work is in the working tree.
 
 ## Next step
 
-Wait for Phase 1 approval. Phase 2 (marketing composition, starting with the hero) needs the confirmed CTA destinations and the licensed photography listed above.
+Phase 2 (marketing composition, starting with the hero) needs the confirmed CTA destinations and the licensed photography listed above.

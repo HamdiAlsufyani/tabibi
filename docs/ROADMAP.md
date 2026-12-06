@@ -17,7 +17,7 @@ Status: approved.
 - Implement the page shell and responsive navigation without unrelated functionality.
 - Add focused route and Playwright coverage.
 
-Status: implemented and verified, awaiting approval. CTA destinations and production photography are still unconfirmed and carry into Phase 2.
+Status: approved and complete. CTA destinations and production photography are still unconfirmed and carry into Phase 2.
 
 ## Phase 2 — Marketing composition
 

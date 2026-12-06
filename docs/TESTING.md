@@ -61,6 +61,6 @@ vendor/bin/pint --test
 npx playwright test
 ```
 
-Playwright starts its own server on `127.0.0.1:8011` and requires a current `npm run build`. Its viewport cases write full-page screenshots to `tests/Browser/screenshots/` for manual review. These are not compared baselines.
+Playwright starts its own server on `127.0.0.1:8011` and requires a current `npm run build`. Its viewport cases write full-page screenshots to `tests/Browser/screenshots/` for manual review. These are not compared baselines. That folder, `test-results/`, and `playwright-report/` are generated and ignored by Git.
 
 Report actual command output and failures. Never describe a skipped or failing check as successful.
